@@ -1,0 +1,36 @@
+name: Release Care to Share 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download successful build 1
+        run: |
+          gh run download 47307044496 --name CareToShare-1.0.0 --dir dist
+          test -s dist/caretoshare-1.0.0.jar
+          jar tf dist/caretoshare-1.0.0.jar > /dev/null
+      - name: Publish release
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 dist/caretoshare-1.0.0.jar
+          else
+            gh release create v1.0.0 dist/caretoshare-1.0.0.jar \
+              --target a7c3c2951d83d011437995c0099e7cef7c9eeae0 \
+              --title "Care to Share 1.0.0" \
+              --notes "Initial release for Minecraft 1.21.1, NeoForge 21.1.268 and Java 21.
+
+          Hold H to offer an item. Right-click to accept one item; Shift + right-click to accept the entire stack. Install the same JAR on both clients and the server.
+
+          Build #1 compiled successfully. In-game multiplayer behavior has not yet been verified."
+          fi

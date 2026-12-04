@@ -1,0 +1,39 @@
+name: Release Care to Share 1.0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - run: gradle build --no-daemon --stacktrace
+      - name: Verify JAR
+        run: |
+          test -s build/libs/caretoshare-1.0.1.jar
+          unzip -p build/libs/caretoshare-1.0.1.jar META-INF/neoforge.mods.toml | grep -F 'versionRange="[21.1.248,21.2)"'
+          jar tf build/libs/caretoshare-1.0.1.jar > /dev/null
+      - name: Publish release
+        run: |
+          if gh release view v1.0.1 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+          else
+            gh release create v1.0.1 build/libs/caretoshare-1.0.1.jar \
+              --target "$GITHUB_SHA" --title "Care to Share 1.0.1 - NeoForge compatibility" \
+              --notes "Rebuilt against NeoForge 21.1.248 for Minecraft 1.21.1 and Java 21. Fixes the loader version rejection in 1.0.0. Multiplayer runtime testing remains outstanding. Replace the old JAR on every client and server."
+          fi

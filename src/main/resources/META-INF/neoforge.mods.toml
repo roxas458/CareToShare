@@ -3,7 +3,7 @@ loaderVersion="[1,)"
 license="All Rights Reserved"
 [[mods]]
 modId="caretoshare"
-version="1.0.0"
+version="1.0.1"
 displayName="Care to Share"
 description="Offer items to other players by holding a configurable key."
 [[mixins]]
@@ -11,7 +11,7 @@ config="caretoshare.mixins.json"
 [[dependencies.caretoshare]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.268,21.2)"
+versionRange="[21.1.248,21.2)"
 ordering="NONE"
 side="BOTH"
 [[dependencies.caretoshare]]
